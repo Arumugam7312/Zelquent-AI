@@ -1,53 +1,85 @@
+// =========================
+// IMAGE PROMPT DETECTION
+// =========================
+
 export function isImageGenerationPrompt(text: string): boolean {
+
   const lower = text.toLowerCase();
-  return lower.includes('generate image') || 
-         lower.includes('generated image') ||
-         lower.includes('create image') || 
-         lower.includes('make an image') ||
-         lower.includes('image of') ||
-         lower.includes('draw') || 
-         lower.includes('paint') ||
-         lower.includes('show me an image of') ||
-         lower.includes('visualize');
+
+  const keywords = [
+    "generate",
+    "create",
+    "make",
+    "draw",
+    "paint",
+    "illustrate",
+    "render",
+    "visualize",
+    "image",
+    "picture",
+    "photo",
+    "art"
+  ];
+
+  return keywords.some(keyword => lower.includes(keyword));
+
 }
+
+
+// =========================
+// EXTRACT IMAGE PROMPT
+// =========================
 
 export function extractImagePrompt(text: string): string {
-  const lower = text.toLowerCase();
-  const prefixes = [
-    'generate image of', 
-    'generate image', 
-    'generated image for',
-    'generated image of',
-    'create image of', 
-    'create image', 
-    'draw an image of', 
-    'draw', 
-    'paint an image of', 
-    'paint',
-    'show me an image of',
-    'make an image of',
-    'make an image',
-    'image of',
-    'visualize'
+
+  let prompt = text.toLowerCase();
+
+  const removeWords = [
+    "generate",
+    "create",
+    "make",
+    "draw",
+    "paint",
+    "illustrate",
+    "render",
+    "visualize",
+    "image",
+    "picture",
+    "photo",
+    "art",
+    "of"
   ];
-  
-  // Remove common punctuation at the start/end
-  let cleanText = text.replace(/^[:\s,]+|[:\s,]+$/g, '');
-  
-  for (const prefix of prefixes) {
-    if (lower.startsWith(prefix)) {
-      let prompt = text.slice(prefix.length).trim();
-      // Remove leading colons or "for" or "of" if they remain
-      prompt = prompt.replace(/^[:\s,]+|[:\s,]+$/g, '');
-      if (prompt.toLowerCase().startsWith('of ')) prompt = prompt.slice(3).trim();
-      if (prompt.toLowerCase().startsWith('for ')) prompt = prompt.slice(4).trim();
-      return prompt;
-    }
+
+  removeWords.forEach(word => {
+    const regex = new RegExp(`\\b${word}\\b`, "gi");
+    prompt = prompt.replace(regex, "");
+  });
+
+  prompt = prompt.replace(/[.,:-]/g, "").trim();
+
+  // 🚀 IMPORTANT: fallback if prompt becomes empty
+  if (!prompt || prompt.length < 2) {
+    prompt = "beautiful futuristic artwork";
   }
-  
-  return cleanText;
+
+  return prompt;
 }
 
-export function getPollinationsUrl(prompt: string): string {
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&model=flux`;
+
+// =========================
+// IMAGE URL GENERATOR
+// =========================
+
+export function getPollinationsUrl(
+  prompt: string,
+  width: number = 1024,
+  height: number = 1024
+): string {
+
+  const seed = Math.floor(Math.random() * 100000);
+
+  const encodedPrompt = encodeURIComponent(prompt);
+
+  return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&seed=${seed}&nologo=true`;
+
 }

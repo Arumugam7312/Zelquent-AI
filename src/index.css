@@ -14,11 +14,11 @@
 }
 
 .prose pre {
-  @apply !bg-transparent !p-0 !m-0;
+  @apply bg-transparent! p-0! m-0!;
 }
 
 .prose code {
-  @apply !bg-transparent !p-0 !m-0;
+  @apply bg-transparent! p-0! m-0!;
 }
 
 /* Custom scrollbar */
